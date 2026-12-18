@@ -7,7 +7,8 @@ then be submitted to the assessment endpoint.
 
 TypeScript on Node 24, with **no runtime dependencies**. Node runs the `.ts`
 files directly through its built-in type stripping, and tests use the built-in
-`node:test` runner. The only dev dependencies are TypeScript, ESLint and Prettier.
+`node:test` runner. The dev dependencies are TypeScript, ESLint and Prettier,
+plus their type definitions and plugins.
 
 ## Quick start
 
@@ -98,7 +99,7 @@ What I saw while probing the live API, and how the client deals with each one:
 Retries depend on whether the request is safe to repeat. `GET`s retry on any
 transient failure. The submission `POST` only retries a `429`, because a `5xx`
 or a dropped connection may already have used up one of the limited attempts.
-`4xx` errors such as a bad API key fail straight away.
+Any other `4xx`, such as a bad API key, fails straight away.
 
 Pagination stops on `hasNext`, then `totalPages`, then `total / limit`, then "a
 short page is the last page", in that order, depending on what metadata the
@@ -108,11 +109,11 @@ from the total the API reports, the client logs a warning.
 
 ## Scoring rules and how I read them
 
-| Category     | 0                      | 1                     | 2                        | 3                       |
-| ------------ | ---------------------- | --------------------- | ------------------------ | ----------------------- |
-| Blood press. | sys < 120 and dia < 80 | sys 120-129, dia < 80 | sys 130-139 or dia 80-89 | sys >= 140 or dia >= 90 |
-| Temperature  | <= 99.5°F              | 99.6-100.9°F          | >= 101.0°F               |                         |
-| Age          | < 40                   | 40-65 inclusive       | > 65                     |                         |
+| Category       | 0                      | 1                     | 2                        | 3                       |
+| -------------- | ---------------------- | --------------------- | ------------------------ | ----------------------- |
+| Blood pressure | sys < 120 and dia < 80 | sys 120-129, dia < 80 | sys 130-139 or dia 80-89 | sys >= 140 or dia >= 90 |
+| Temperature    | <= 99.5°F              | 99.6-100.9°F          | >= 101.0°F               |                         |
+| Age            | < 40                   | 40-65 inclusive       | > 65                     |                         |
 
 - Systolic and diastolic are staged separately and the higher stage wins.
   Diastolic has no "elevated" band, so `125/80` is Stage 1, not Elevated.
@@ -200,14 +201,14 @@ npm run test:coverage  # about 95% of lines
 **What I used it for:** most of the hands-on work. It probed the live API with
 `curl`, set up the project, wrote the code and tests, scored the 47 patients
 by hand for the golden test, and drafted this README. The order of work was:
-look at the real API first, then write tests before each piece of code, then
-run typecheck, lint and the tests before every commit. Checking the live run
+look at the real API first, write tests alongside each piece of code, and run
+typecheck, lint and the tests before each code commit. Checking the live run
 against the hand-scored lists before spending a submission attempt was a
 deliberate step.
 
 **Things it got wrong, and how they were caught:**
 
-- **Wrong TypeScript version.** It nearly installed TypeScript 7, because that
+- **Wrong TypeScript version.** Its first pick was TypeScript 7, because that
   is npm's `latest` tag, but typescript-eslint only supports versions below
   6.1. Checking the peer dependencies before installing caught this, so the
   project is pinned to 6.0.3.
