@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 
+import { HttpError, MalformedResponseError, NetworkError } from './api/errors.ts';
 import { createClient, runAssessment } from './app.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { formatRunSummary } from './report/format.ts';
@@ -56,20 +57,39 @@ async function main(argv: readonly string[]): Promise<number> {
   return EXIT.ok;
 }
 
+function isUsageError(error: unknown): boolean {
+  return (
+    error instanceof ConfigError ||
+    (error instanceof TypeError &&
+      'code' in error &&
+      String(error.code).startsWith('ERR_PARSE_ARGS'))
+  );
+}
+
+/** Failures we expect in operation: report them plainly. Anything else is a bug and gets a stack. */
+function isOperationalError(error: unknown): boolean {
+  return (
+    error instanceof HttpError ||
+    error instanceof NetworkError ||
+    error instanceof MalformedResponseError
+  );
+}
+
 main(process.argv.slice(2)).then(
   (code) => {
     process.exitCode = code;
   },
   (error: unknown) => {
-    const isUsageError =
-      error instanceof ConfigError ||
-      (error instanceof TypeError &&
-        'code' in error &&
-        String(error.code).startsWith('ERR_PARSE_ARGS'));
-    process.stderr.write(`[error] ${error instanceof Error ? error.message : String(error)}\n`);
-    if (!isUsageError && error instanceof Error && error.stack) {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`[error] ${message}\n`);
+
+    if (isUsageError(error)) {
+      process.exitCode = EXIT.usage;
+      return;
+    }
+    if (!isOperationalError(error) && error instanceof Error && error.stack) {
       process.stderr.write(`${error.stack}\n`);
     }
-    process.exitCode = isUsageError ? EXIT.usage : EXIT.failure;
+    process.exitCode = EXIT.failure;
   },
 );
