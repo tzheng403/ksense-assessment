@@ -153,12 +153,14 @@ npm run test:coverage  # about 95% of lines
   body of a `429` (there is no `Retry-After` header), `502 Bad gateway`
   responses, the missing `DEMO011`, the `blood_pressure` key absent from
   `DEMO036`, and the fact that the patient data stays the same between calls.
-- I worked out the score of all 47 patients on paper from the rules and wrote
-  the result into the golden test before running the code against it. It
-  matched first time. That gave 20 high-risk, 9 fever and 8 data quality
-  patients.
+- I worked out the score of all 47 patients by hand from the rules, separately
+  from the code, and wrote the result into the golden test before running the
+  code against it. It matched first time. That gave 20 high-risk, 9 fever and 8
+  data quality patients.
 - I ran `npm run assess` against the live API. It fetched 47 of the 47 reported
   patients in 3 calls and produced exactly the hand-computed lists.
+- I submitted once, after both of the checks above agreed. The result was
+  100% (20/20, 9/9, 8/8) on the first attempt.
 - I checked the CLI's failure paths: no API key (clear message, exit 2), an
   unknown flag (exit 2), a wrong API key (one `401` call, no retries, exit 1),
   and `--json` piped through `jq`.
@@ -193,7 +195,29 @@ npm run test:coverage  # about 95% of lines
 
 ## AI usage
 
-_To be completed by the author before submission._
+**Tool:** Claude Code (Anthropic), used in the terminal as a pair programmer.
+
+**What I used it for:** most of the hands-on work. It probed the live API with
+`curl`, set up the project, wrote the code and tests, scored the 47 patients
+by hand for the golden test, and drafted this README. The order of work was:
+look at the real API first, then write tests before each piece of code, then
+run typecheck, lint and the tests before every commit. Checking the live run
+against the hand-scored lists before spending a submission attempt was a
+deliberate step.
+
+**Things it got wrong, and how they were caught:**
+
+- **Wrong TypeScript version.** It nearly installed TypeScript 7, because that
+  is npm's `latest` tag, but typescript-eslint only supports versions below
+  6.1. Checking the peer dependencies before installing caught this, so the
+  project is pinned to 6.0.3.
+- **Messy error output.** The first version of the CLI printed a full stack
+  trace when given a wrong API key, with the error message appearing twice. A
+  wrong key is a normal failure, not a bug, so this was just noise. It showed
+  up when that case was run by hand against the live API. Now stack traces
+  only print for unexpected errors.
+- **A false claim in the README.** An early draft said the hand scoring was done
+  "on paper", which wasn't true. It is now worded accurately.
 
 ## Security
 
