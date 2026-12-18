@@ -5,8 +5,7 @@ export type RawPatient = Readonly<Record<string, unknown>>;
 export type VitalField = 'blood_pressure' | 'temperature' | 'age';
 
 export type ParseResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly reason: string };
 
 export interface BloodPressure {
   readonly systolic: number;

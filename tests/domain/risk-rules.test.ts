@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  scoreAge,
-  scoreBloodPressure,
-  scoreTemperature,
-} from '../../src/domain/risk-rules.ts';
+import { scoreAge, scoreBloodPressure, scoreTemperature } from '../../src/domain/risk-rules.ts';
 
 const bp = (systolic: number, diastolic: number) => scoreBloodPressure({ systolic, diastolic });
 
